@@ -412,7 +412,7 @@
                       "data": {
                         "eligible": false,
                         "reason": "account_has_plan",
-                        "message": "这个账号已有生效中的套餐，不能叠加，请换一个账号。卡密未消耗",
+                        "message": "这个账号已有生效中的套餐，升级需人工办理，自助兑换请换一个账号。卡密未消耗",
                         "plan": "pro-5x",
                         "plan_name": "Pro 5x",
                         "account": {
