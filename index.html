@@ -264,7 +264,7 @@ footer{border-top:1px solid var(--line);padding-top:22px;color:var(--fg-3);font-
     <div><dt>接口地址</dt><dd><code>https://recharge.chongplus.store/api/open/v1</code></dd></div>
     <div><dt>认证</dt><dd><code>Authorization: Bearer &lt;API 密钥&gt;</code></dd></div>
     <div><dt>格式</dt><dd>HTTPS，JSON（UTF-8），服务器之间调用</dd></div>
-    <div><dt>版本</dt><dd>v1 · 2026-10-17 修订（<a href="#changelog">更新记录</a>）</dd></div>
+    <div><dt>版本</dt><dd>v1 · 2026-12-10 修订（<a href="#changelog">更新记录</a>）</dd></div>
   </dl>
 </header>
 
@@ -460,6 +460,7 @@ footer{border-top:1px solid var(--line);padding-top:22px;color:var(--fg-3);font-
   <div class="endpoint"><span class="m post">POST</span><code>/cdk/query</code><span class="chips"><span class="chip">只读</span><span class="chip">不消耗卡密</span></span></div>
   <p>查询卡密对应的套餐和当前状态，不需要买家的账号信息。同一张卡密 60 秒内重复查询，可能返回缓存结果。</p>
   <p>如果这张卡密已经由你这把密钥提交过订单：订单还在处理时返回 <code>cdk_not_usable</code>，已兑换成功时返回 <code>cdk_used</code>，两种情况都在 <code>error.details.order_no</code> 中给出订单号。</p>
+  <p>有的卡密只能到兑换站兑换，接口不支持：查卡密、核对账号都返回 <code>cdk_not_usable</code>，<code>error.message</code> 是「这张卡密需要到兑换站兑换，接口暂不支持。卡密未消耗」。这时卡密没有消耗，请买家到兑换站兑换。</p>
   <p class="label">请求字段</p>
   <div class="tw"><table>
     <tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr>
@@ -495,7 +496,7 @@ footer{border-top:1px solid var(--line);padding-top:22px;color:var(--fg-3);font-
     <tr><th>错误码</th><th>场景</th><th>处理</th></tr>
     <tr><td><code>cdk_invalid</code></td><td>卡密格式不对或不存在</td><td>请买家核对卡密。</td></tr>
     <tr><td><code>cdk_used</code></td><td>卡密已兑换</td><td><code>error.details.order_no</code> 有值时，是你这把密钥提交的订单，查询该订单。</td></tr>
-    <tr><td><code>cdk_not_usable</code></td><td>暂时不能使用：已停用、已冻结或正在处理</td><td><code>error.details.order_no</code> 有值时，是你这把密钥提交的订单仍在处理，查询该订单；否则请买家联系你，必要时联系我们。</td></tr>
+    <tr><td><code>cdk_not_usable</code></td><td>暂时不能使用：已停用、已冻结或正在处理；或者这张卡密只能到兑换站兑换（<code>error.message</code> 会写明）</td><td><code>error.details.order_no</code> 有值时，是你这把密钥提交的订单仍在处理，查询该订单；<code>error.message</code> 写明只能到兑换站兑换时，请买家到兑换站兑换，接口不支持，卡密没有消耗；否则请买家联系你，必要时联系我们。</td></tr>
     <tr><td><code>busy</code> / <code>service_unavailable</code> / <code>try_later</code></td><td>系统繁忙或暂时不可用</td><td>稍后重试。</td></tr>
   </table></div>
 
@@ -768,7 +769,7 @@ footer{border-top:1px solid var(--line);padding-top:22px;color:var(--fg-3);font-
     <tr><td><code>not_found</code></td><td>404</td><td>否</td><td>接口不存在</td><td>检查路径和请求方法。</td></tr>
     <tr><td><code>cdk_invalid</code></td><td>422</td><td>否</td><td>卡密无效</td><td>请买家核对卡密。</td></tr>
     <tr><td><code>cdk_used</code></td><td>409</td><td>否</td><td>卡密已兑换或已使用</td><td>查看 <code>error.details.order_no</code>。</td></tr>
-    <tr><td><code>cdk_not_usable</code></td><td>409</td><td>否</td><td>卡密暂时不能使用：已停用、已冻结或正在处理</td><td>查看 <code>error.details.order_no</code>；没有时联系我们。</td></tr>
+    <tr><td><code>cdk_not_usable</code></td><td>409</td><td>否</td><td>卡密暂时不能使用：已停用、已冻结或正在处理；或者只能到兑换站兑换</td><td>查看 <code>error.details.order_no</code>；<code>error.message</code> 写明只能到兑换站兑换的，请买家到兑换站兑换；都不是时联系我们。</td></tr>
     <tr><td><code>session_format</code></td><td>400</td><td>否</td><td>Session 不是整页内容</td><td>请买家重新复制整页 Session。</td></tr>
     <tr><td><code>session_invalid</code></td><td>422</td><td>否</td><td>账号登录已失效</td><td>请买家重新复制 Session。</td></tr>
     <tr><td><code>account_not_eligible</code></td><td>409</td><td>否</td><td>账号当前不能充值这个套餐</td><td>请买家换一个账号。</td></tr>
@@ -1544,6 +1545,7 @@ if (PHP_SAPI === 'cli' &amp;&amp; realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ==
   <h2>11. 更新记录</h2>
   <div class="tw"><table>
     <tr><th>日期</th><th>内容</th></tr>
+    <tr><td>2026-12-10</td><td>有的卡密只能到兑换站兑换：查卡密、核对账号时回 <code>cdk_not_usable</code>，<code>error.message</code> 写明，卡密不消耗。错误码没有增加，接口本身没有变化。</td></tr>
     <tr><td>2026-10-17</td><td>文档改版：调整章节结构，增加接口一览、订单状态图，字段表补充类型和是否必填，示例代码改为分语言切换；PDF 增加书签。接口本身没有变化。</td></tr>
     <tr><td>2026-10-08</td><td>新增 PHP 示例；新增使用约定；说明订单失败后不要让程序自动重新提交。接口本身没有变化。</td></tr>
     <tr><td>2026-10-05</td><td>v1 首版。</td></tr>
@@ -1551,7 +1553,7 @@ if (PHP_SAPI === 'cli' &amp;&amp; realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ==
 </section>
 
 <footer>
-  兑换接口 v1 · 2026-10-17 修订。随附 <code>openapi.json</code> 和示例代码（Python、Node.js、Go、PHP）。接口如有不兼容的变动，我们会提前通知。
+  兑换接口 v1 · 2026-12-10 修订。随附 <code>openapi.json</code> 和示例代码（Python、Node.js、Go、PHP）。接口如有不兼容的变动，我们会提前通知。
 </footer>
 </main>
 </div>

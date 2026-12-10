@@ -162,7 +162,7 @@
         ],
         "operationId": "queryCDK",
         "summary": "查卡密",
-        "description": "查一张卡密是什么套餐、现在能不能用。只是查询，不消耗卡密；同一张卡密 60 秒内的重复查询可能直接返回缓存结果。你这把密钥自己已经提交过这张卡密的订单时直接告诉你：还在处理是 `cdk_not_usable`，已经兑换成功是 `cdk_used`，都带 `error.details.order_no`。",
+        "description": "查一张卡密是什么套餐、现在能不能用。只是查询，不消耗卡密；同一张卡密 60 秒内的重复查询可能直接返回缓存结果。你这把密钥自己已经提交过这张卡密的订单时直接告诉你：还在处理是 `cdk_not_usable`，已经兑换成功是 `cdk_used`，都带 `error.details.order_no`。只能到兑换站兑换的卡密回 `cdk_not_usable`，`error.message` 写明，卡密不消耗。",
         "requestBody": {
           "required": true,
           "content": {
@@ -1226,7 +1226,7 @@
           "service_unavailable",
           "internal_error"
         ],
-        "description": "- `invalid_key`（HTTP 401）：密钥无效或已停用\n- `ip_not_allowed`（HTTP 403）：来源 IP 不在这把密钥登记的名单里（error.details.ip 是接口识别到的来源 IP）\n- `service_disabled`（HTTP 503）：接口暂时关闭\n- `rate_limited`（HTTP 429）：请求过于频繁\n- `too_many_failures`（HTTP 429）：来自这个 IP 的错误请求过多，被临时封锁\n- `busy`（HTTP 429）：系统繁忙，按 Retry-After 稍后重试\n- `too_many_inflight`（HTTP 429）：同时处理的订单已达上限\n- `bad_request`（HTTP 400）：请求格式不对\n- `not_found`（HTTP 404）：接口不存在\n- `cdk_invalid`（HTTP 422）：卡密无效\n- `cdk_used`（HTTP 409）：卡密已兑换或已使用\n- `cdk_not_usable`（HTTP 409）：卡密暂时不能用（停用、冻结或正在处理）\n- `session_format`（HTTP 400）：Session 不是整页内容\n- `session_invalid`（HTTP 422）：账号登录已失效\n- `account_not_eligible`（HTTP 409）：账号现在不能充值这个套餐\n- `account_has_plan`（HTTP 409）：账号已有生效中的套餐\n- `wait_before_retry`（HTTP 409）：这个账号要等一会儿再试（带 retry_after）\n- `no_such_ticket`（HTTP 404）：没有这张核对票据\n- `ticket_expired`（HTTP 409）：核对已过期或已作废，重新核对账号\n- `ticket_used`（HTTP 409）：这张票据已经提交过（error.details.order_no 是对应订单）\n- `idempotency_key_reused`（HTTP 409）：幂等号已用于另一张票据\n- `no_such_order`（HTTP 404）：没有这张订单\n- `request_rejected`（HTTP 422）：请求没有通过\n- `try_later`（HTTP 503）：请过两分钟之后再尝试\n- `service_unavailable`（HTTP 503）：服务暂时不可用\n- `internal_error`（HTTP 500）：服务内部错误"
+        "description": "- `invalid_key`（HTTP 401）：密钥无效或已停用\n- `ip_not_allowed`（HTTP 403）：来源 IP 不在这把密钥登记的名单里（error.details.ip 是接口识别到的来源 IP）\n- `service_disabled`（HTTP 503）：接口暂时关闭\n- `rate_limited`（HTTP 429）：请求过于频繁\n- `too_many_failures`（HTTP 429）：来自这个 IP 的错误请求过多，被临时封锁\n- `busy`（HTTP 429）：系统繁忙，按 Retry-After 稍后重试\n- `too_many_inflight`（HTTP 429）：同时处理的订单已达上限\n- `bad_request`（HTTP 400）：请求格式不对\n- `not_found`（HTTP 404）：接口不存在\n- `cdk_invalid`（HTTP 422）：卡密无效\n- `cdk_used`（HTTP 409）：卡密已兑换或已使用\n- `cdk_not_usable`（HTTP 409）：卡密暂时不能用（停用、冻结或正在处理），或只能到兑换站兑换（error.message 写明，卡密不消耗）\n- `session_format`（HTTP 400）：Session 不是整页内容\n- `session_invalid`（HTTP 422）：账号登录已失效\n- `account_not_eligible`（HTTP 409）：账号现在不能充值这个套餐\n- `account_has_plan`（HTTP 409）：账号已有生效中的套餐\n- `wait_before_retry`（HTTP 409）：这个账号要等一会儿再试（带 retry_after）\n- `no_such_ticket`（HTTP 404）：没有这张核对票据\n- `ticket_expired`（HTTP 409）：核对已过期或已作废，重新核对账号\n- `ticket_used`（HTTP 409）：这张票据已经提交过（error.details.order_no 是对应订单）\n- `idempotency_key_reused`（HTTP 409）：幂等号已用于另一张票据\n- `no_such_order`（HTTP 404）：没有这张订单\n- `request_rejected`（HTTP 422）：请求没有通过\n- `try_later`（HTTP 503）：请过两分钟之后再尝试\n- `service_unavailable`（HTTP 503）：服务暂时不可用\n- `internal_error`（HTTP 500）：服务内部错误"
       },
       "Error": {
         "type": "object",
